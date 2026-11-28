@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Canteen - Admin Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Admin Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand">Smart <span>Canteen Admin</span></a>
+      <nav class="nav-links">
+        <a href="index.html" class="nav-btn">Student Website</a>
+        <button id="admin-logout-btn" class="nav-btn" style="display: none;" onclick="logoutAdmin()">
+          Logout
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- =====================================================
+         ADMIN LOGIN SECTION (Protected by Supabase Auth)
+         ===================================================== -->
+    <section id="admin-login-section" class="card form-box">
+      <h2 style="color: var(--green-dark); margin-bottom: 6px;">Admin Login</h2>
+      <p style="color: var(--text-muted); margin-bottom: 18px;">
+        Sign in with your Supabase Admin email and password to manage student orders.
+      </p>
+
+      <div id="admin-login-error" class="error-msg"></div>
+
+      <form id="admin-login-form">
+        <div class="form-group">
+          <label for="admin-email">Admin Email</label>
+          <input type="email" id="admin-email" placeholder="admin@college.edu" required />
+        </div>
+
+        <div class="form-group">
+          <label for="admin-password">Password</label>
+          <input type="password" id="admin-password" placeholder="Enter admin password" required />
+        </div>
+
+        <button type="submit" id="admin-login-btn" class="btn btn-green" style="width: 100%;">
+          Login to Admin Dashboard
+        </button>
+      </form>
+    </section>
+
+    <!-- =====================================================
+         ADMIN DASHBOARD SECTION
+         ===================================================== -->
+    <section id="admin-dashboard-section" style="display: none;">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px;">
+        <div>
+          <h2 style="color: var(--green-dark);">Live Student Orders</h2>
+          <p style="color: var(--text-muted); font-size: 0.92rem;">
+            Signed in as: <strong id="admin-user-email">-</strong>
+          </p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span id="realtime-status" class="live-indicator">
+            <span class="live-dot"></span> Connecting Realtime...
+          </span>
+          <button class="btn btn-outline btn-sm" onclick="loadAllOrders()">Refresh Orders</button>
+        </div>
+      </div>
+
+      <div id="admin-error" class="error-msg"></div>
+
+      <!-- Summary Counters -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3 id="stat-total">0</h3>
+          <p>Total Orders</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="stat-pending">0</h3>
+          <p>Pending</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="stat-preparing">0</h3>
+          <p>Preparing</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="stat-ready">0</h3>
+          <p>Ready for Pickup</p>
+        </div>
+        <div class="stat-card">
+          <h3 id="stat-completed">0</h3>
+          <p>Completed</p>
+        </div>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" onclick="filterAdminOrders('All', this)">All</button>
+        <button class="tab-btn" onclick="filterAdminOrders('Pending', this)">Pending</button>
+        <button class="tab-btn" onclick="filterAdminOrders('Preparing', this)">Preparing</button>
+        <button class="tab-btn" onclick="filterAdminOrders('Ready for Pickup', this)">Ready for Pickup</button>
+        <button class="tab-btn" onclick="filterAdminOrders('Completed', this)">Completed</button>
+      </div>
+
+      <!-- Orders Table -->
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Student Name</th>
+                <th>Register No</th>
+                <th>Food &amp; Qty</th>
+                <th>Total Qty</th>
+                <th>Total</th>
+                <th>Pickup Time</th>
+                <th>Status</th>
+                <th>Update Status</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-tbody">
+              <tr>
+                <td colspan="9" style="text-align: center; color: var(--text-muted);">
+                  Loading orders...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Food Availability Manager -->
+      <div class="card">
+        <h3 style="color: var(--green-dark); margin-bottom: 6px;">Food Availability Manager</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px;">
+          Mark food items as Available or Unavailable. Changes update the student menu immediately.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Food Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Availability</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="admin-menu-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Smart Canteen Admin Panel &bull; Protected by Supabase Auth &amp; Row Level Security
+  </footer>
+
+  <!-- Supabase Official JavaScript SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

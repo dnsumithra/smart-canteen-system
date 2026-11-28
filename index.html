@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Canteen - Pre-Order &amp; Pickup</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="#" class="brand" onclick="showSection('home-section'); return false;">
+        Smart <span>Canteen</span>
+      </a>
+      <nav class="nav-links">
+        <button class="nav-btn active" data-section="home-section" onclick="showSection('home-section')">Home</button>
+        <button class="nav-btn" data-section="login-section" onclick="showSection('login-section')">Student Login</button>
+        <button class="nav-btn" data-section="menu-section" onclick="openMenuSection()">Menu</button>
+        <button class="nav-btn" data-section="cart-section" onclick="openCartSection()">
+          Cart <span id="nav-cart-count" class="cart-badge">0</span>
+        </button>
+        <button class="nav-btn" data-section="order-status-section" onclick="showSection('order-status-section')">Track Order</button>
+        <a href="admin.html" class="nav-btn">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- =====================================================
+         1. HOME PAGE SECTION
+         ===================================================== -->
+    <section id="home-section" class="section active">
+      <div class="hero">
+        <span class="hero-tag">College Canteen Pre-Order System</span>
+        <h1>Welcome to Smart Canteen</h1>
+        <p>
+          Skip the long lunch break queue! Pre-order fresh snacks, food, and lunch meals
+          from your phone, choose your pickup time window, and collect your food using your order token.
+        </p>
+        <button class="btn btn-primary" onclick="handleStartOrdering()">Start Ordering</button>
+      </div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Student Login</h3>
+          <p>Enter your name and college register number to begin.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Choose Food &amp; Time</h3>
+          <p>Pick available items from Snacks, Food, or Lunch and select your 12:00–12:50 pickup slot.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Collect with Token</h3>
+          <p>Receive a unique token and watch your order status update in real time.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         2. STUDENT LOGIN SECTION
+         ===================================================== -->
+    <section id="login-section" class="section">
+      <div class="card form-box">
+        <h2 style="color: var(--green-dark); margin-bottom: 6px;">Student Login</h2>
+        <p style="color: var(--text-muted); margin-bottom: 18px;">
+          Please enter your details before ordering.
+        </p>
+
+        <div id="login-error" class="error-msg"></div>
+
+        <form id="student-login-form" novalidate>
+          <div class="form-group">
+            <label for="student-name">Student Name</label>
+            <input
+              type="text"
+              id="student-name"
+              placeholder="e.g., Arjun Kumar"
+              maxlength="60"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="register-number">College Register Number</label>
+            <input
+              type="text"
+              id="register-number"
+              placeholder="e.g., 24CS105"
+              maxlength="20"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-green" style="width: 100%;">
+            Continue to Food Menu
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         3. FOOD MENU SECTION
+         ===================================================== -->
+    <section id="menu-section" class="section">
+      <div class="student-bar">
+        <div>
+          <strong>Student:</strong> <span id="display-student-name">-</span> |
+          <strong>Reg No:</strong> <span id="display-register-number">-</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-outline btn-sm" onclick="showSection('login-section')">Change Student</button>
+          <button class="btn btn-primary btn-sm" onclick="openCartSection()">Go to Cart</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px;">
+        <h2 style="color: var(--green-dark);">Food Menu</h2>
+        <div class="tabs" style="margin-bottom: 0;">
+          <button class="tab-btn active" onclick="filterCategory('All', this)">All</button>
+          <button class="tab-btn" onclick="filterCategory('Snacks', this)">Snacks</button>
+          <button class="tab-btn" onclick="filterCategory('Food', this)">Food</button>
+          <button class="tab-btn" onclick="filterCategory('Lunch', this)">Lunch</button>
+        </div>
+      </div>
+
+      <div id="menu-feedback" class="success-msg"></div>
+      <div id="menu-grid" class="menu-grid"></div>
+    </section>
+
+    <!-- =====================================================
+         4. CART & 5. PLACE ORDER SECTION
+         ===================================================== -->
+    <section id="cart-section" class="section">
+      <div class="student-bar">
+        <div>
+          <strong>Ordering As:</strong> <span id="cart-student-name">-</span>
+          (<span id="cart-register-number">-</span>)
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="openMenuSection()">Back to Menu</button>
+      </div>
+
+      <div id="cart-error" class="error-msg"></div>
+
+      <div class="cart-layout">
+        <!-- Left: Cart Items -->
+        <div class="card">
+          <h2 style="color: var(--green-dark); margin-bottom: 14px;">Your Cart</h2>
+          <div id="cart-items-container"></div>
+          <div class="total-row">
+            <span>Total Amount</span>
+            <span id="cart-total-amount">₹0</span>
+          </div>
+        </div>
+
+        <!-- Right: Order Summary & Pickup Window -->
+        <div class="card">
+          <h2 style="color: var(--green-dark); margin-bottom: 14px;">Place Order</h2>
+
+          <div style="background: var(--cream-soft); padding: 12px; border-radius: 8px; margin-bottom: 16px;">
+            <p><strong>Name:</strong> <span id="summary-student-name">-</span></p>
+            <p><strong>Register No:</strong> <span id="summary-register-number">-</span></p>
+            <p><strong>Items Count:</strong> <span id="summary-item-count">0</span></p>
+            <p><strong>Payable Total:</strong> <span id="summary-total">₹0</span></p>
+          </div>
+
+          <div class="form-group">
+            <label for="pickup-time">Select Pickup Time Window (12:00 to 12:50)</label>
+            <select id="pickup-time">
+              <option value="">-- Choose Pickup Slot --</option>
+              <option value="12:00 - 12:10">12:00 PM - 12:10 PM</option>
+              <option value="12:10 - 12:20">12:10 PM - 12:20 PM</option>
+              <option value="12:20 - 12:30">12:20 PM - 12:30 PM</option>
+              <option value="12:30 - 12:40">12:30 PM - 12:40 PM</option>
+              <option value="12:40 - 12:50">12:40 PM - 12:50 PM</option>
+            </select>
+          </div>
+
+          <button id="place-order-btn" class="btn btn-primary" style="width: 100%;" onclick="placeOrder()">
+            Confirm &amp; Place Order
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         ORDER CONFIRMATION & LIVE REAL-TIME TRACKER
+         ===================================================== -->
+    <section id="order-status-section" class="section">
+      <div class="card form-box" style="max-width: 600px;">
+        <h2 style="color: var(--green-dark); margin-bottom: 8px;">Order Status &amp; Token</h2>
+        <p style="color: var(--text-muted); margin-bottom: 16px;">
+          Track your order live from the canteen kitchen.
+        </p>
+
+        <!-- Search by Token -->
+        <div style="display: flex; gap: 8px; margin-bottom: 18px;">
+          <input
+            type="text"
+            id="track-token-input"
+            placeholder="Enter Order Token (e.g., SC-4821)"
+            style="flex: 1; padding: 10px; border: 1px solid #cfc5b0; border-radius: 8px;"
+          />
+          <button class="btn btn-green" onclick="lookupOrderByToken()">Track</button>
+        </div>
+
+        <div id="track-error" class="error-msg"></div>
+
+        <div id="order-confirmation-card" style="display: none;">
+          <div class="live-indicator" style="margin-bottom: 10px;">
+            <span class="live-dot"></span> Live Updates Active
+          </div>
+
+          <div class="token-box">
+            <div style="font-size: 0.9rem; color: var(--text-muted);">YOUR ORDER TOKEN</div>
+            <div id="confirm-token" class="token-number">-</div>
+          </div>
+
+          <div style="display: grid; gap: 8px; font-size: 0.98rem;">
+            <p><strong>Student Name:</strong> <span id="confirm-name">-</span></p>
+            <p><strong>Register Number:</strong> <span id="confirm-reg">-</span></p>
+            <p><strong>Food Items:</strong> <span id="confirm-food">-</span></p>
+            <p><strong>Total Quantity:</strong> <span id="confirm-qty">-</span></p>
+            <p><strong>Total Amount:</strong> <span id="confirm-total">-</span></p>
+            <p><strong>Pickup Window:</strong> <span id="confirm-pickup">-</span></p>
+            <p>
+              <strong>Current Status:</strong>
+              <span id="confirm-status" class="status-pill badge-pending">Pending</span>
+            </p>
+          </div>
+
+          <div style="margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="openMenuSection()">Order More Food</button>
+            <button class="btn btn-outline" onclick="showSection('home-section')">Back to Home</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Smart Canteen Pre-Order &amp; Pickup System &bull; Built with HTML, CSS, JavaScript &amp; Supabase
+  </footer>
+
+  <!-- Supabase Official JavaScript SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/menu-data.js"></script>
+  <script src="js/student.js"></script>
+</body>
+</html>
